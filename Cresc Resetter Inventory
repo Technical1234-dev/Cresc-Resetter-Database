@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cresc Incorporated Resetter Inventory System</title>
+
+<style>
+body {
+  font-family: Arial;
+  margin: 0;
+  background:#f4f6f9;
+  font-size:14px;
+}
+
+header {
+  display:flex;
+  align-items:center;
+  background:#27ae60;
+  color:#fff;
+  padding:10px;
+}
+
+header img { height:50px; margin-right:15px; }
+.caption { font-weight:bold; font-size:22px; }
+
+.container { padding:15px; }
+
+.top-controls {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px;
+}
+
+input { padding:8px; font-size:15px; width:180px; }
+
+button {
+  padding:8px 12px;
+  font-size:14px;
+  background:#3498db;
+  color:#fff;
+  border:none;
+  border-radius:4px;
+  cursor:pointer;
+}
+
+select { padding:6px; }
+
+.counts {
+  display:flex;
+  gap:20px;
+  justify-content:flex-end;
+  background:#fff;
+  padding:10px 15px;
+  border-radius:7px;
+  box-shadow:0 2px 5px rgba(0,0,0,0.1);
+  margin-bottom:15px;
+}
+
+.counts p { margin:0; font-weight:bold; }
+
+.content { display:flex; gap:10px; }
+
+.details {
+  width:50%;
+  background:#fff;
+  padding:15px;
+  border-radius:7px;
+  font-size:20px;
+}
+
+.image-box {
+  width:45%;
+  background:#fff;
+  padding:15px;
+  border-radius:10px;
+}
+
+.image-box img {
+  width:100%;
+  max-width:300px;
+  height:300px;
+  object-fit:cover;
+  cursor:zoom-in;
+}
+
+.status-green{color:#2ecc71;font-weight:bold;}
+.status-blue{color:#3498db;font-weight:bold;}
+.status-yellow{color:#f1c40f;font-weight:bold;}
+.status-red{color:#e74c3c;font-weight:bold;}
+
+.modal {
+  display:none;
+  position:fixed;
+  z-index:999;
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.9);
+  justify-content:center;
+  align-items:center;
+}
+
+.modal-content {
+  max-width:90%;
+  max-height:90%;
+  border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+<!-- LOGIN PAGE -->
+<div id="loginPage" style="display:flex;justify-content:center;align-items:center;height:100vh;background:#2c3e50;">
+  <div style="background:#fff;padding:20px;border-radius:10px;width:280px;text-align:center;">
+    <h3>Login</h3>
+    <input id="username" placeholder="Username" style="width:90%;padding:8px;margin:5px;"><br>
+    <input id="password" type="password" placeholder="Password" style="width:90%;padding:8px;margin:5px;"><br>
+    <button onclick="login()" style="width:100%;padding:8px;background:#27ae60;color:#fff;border:none;">
+      Login
+    </button>
+  </div>
+</div>
+
+<!-- WRAP YOUR EXISTING SYSTEM START -->
+<div id="mainApp" style="display:none;">
+</div>
+</body>
+
+<header>
+<img src="Company Logo.jpg">
+<div class="caption">Cresc Incorporated / Technical Section Resetter Inventory System</div>
+</header>
+
+<div class="container">
+
+<h3>Search Resetter Number/Model</h3>
+
+<div class="top-controls">
+  <div>
+    <input type="text" id="searchInput">
+    <button onclick="searchResetter()">Search</button>
+  </div>
+
+  <select id="dropdown" onchange="showDetails()">
+    <option value="">Select</option>
+    <option value="item1">Resetter #010</option>
+    <option value="item2">Resetter #011</option>
+    <option value="item3">Resetter #012</option>
+    <option value="item4">Resetter #013</option>
+    <option value="item5">Resetter #056</option>
+    <option value="item6">Resetter #058</option>
+    <option value="item7">Resetter #059</option>
+    <option value="item8">Resetter #072</option>
+    <option value="item9">Resetter #073</option>
+    <option value="item10">Resetter #074</option>
+    <option value="item11">Resetter #075</option>
+    <option value="item12">Resetter #076</option>
+    <option value="item13">Resetter #077</option>
+    <option value="item14">Resetter #084</option>
+    <option value="item15">Resetter #085</option>
+    <option value="item16">Resetter #086</option>
+    <option value="item17">Resetter #087</option>
+    <option value="item18">Resetter #088</option>
+    <option value="item19">Resetter #095</option>
+    <option value="item20">Resetter #099</option>
+    <option value="item21">Resetter #100</option>
+    <option value="item22">Resetter #105</option>
+    <option value="item23">Resetter #106</option>
+    <option value="item24">Resetter #107</option>
+    <option value="item25">Resetter #108</option>
+    <option value="item26">Resetter #109</option>
+    <option value="item27">Checker #113</option>
+    <option value="item28">Checker #114</option>
+    <option value="item29">Checker #115</option>
+    <option value="item30">Checker #116</option>
+  </select>
+</div>
+
+<div class="counts">
+  <p>Total: <span id="totalCount">0</span></p>
+  <p>In Use: <span id="countInUse">0</span></p>
+  <p>Keep: <span id="countKeep">0</span></p>
+  <p>Repair: <span id="countRepair">0</span></p>
+</div>
+
+<div class="content">
+  <div class="details" id="details"></div>
+
+  <div class="image-box">
+    <img id="itemImage" onclick="openModal(this.src)">
+  </div>
+</div>
+
+</div>
+
+<div id="imgModal" class="modal" onclick="closeModal()">
+  <img class="modal-content" id="zoomedImg">
+</div>
+
+
+<script>
+const searchInput = document.getElementById("searchInput");
+const dropdown = document.getElementById("dropdown");
+const details = document.getElementById("details");
+const totalCount = document.getElementById("totalCount");
+const itemImage = document.getElementById("itemImage");
+
+
+/* DATA */
+const data = {
+item1:{ image:"Images_Recycle/Resetter 10.jpg", 
+	machine:"Resetter #010", 
+	maker:"Chipjet", 
+	device:"Blackbox", 
+	models:"ECI-E61/ECI-E62", 
+	location:"Rack 1 - TS Storage", 
+	status:"Checked - Functional Keep"
+},
+item2:{ image:"Images_Recycle/Resetter 11.jpg", 
+	machine:"Resetter #011", 
+	maker:"Chipjet", 
+	device:"Blackbox-LEDO", 
+	models:"ECI-E61/ECI-E62", 
+	location:"Rack 1 - TS Storage", 
+	status:"Checked - Functional Keep"
+},
+item3:{ image:"Images_Recycle/Resetter 12.jpg", 
+	machine:"Resetter #012", 
+	maker:"Chipjet", 
+	device:"Blackbox-LEDO", 
+	models:"ECI-E61/ECI-E62", 
+	location:"Rack 1 - TS Storage", 
+	status:"Checked - Functional Keep"
+},
+item4:{ image:"Images_Recycle/Resetter 13.jpg", 
+	machine:"Resetter #013", 
+	maker:"Chipjet", 
+	device:"Blackbox-LEDO", 
+	models:"ECI-E61/ECI-E62/ECI-E65", 
+	location:"Rack 1 - TS Storage", 
+	status:"Checked - Functional Keep"
+},
+item5:{ image:"Images_Recycle/Resetter 56.jpg",
+	machine:"Resetter #056", 
+	maker:"Chipjet", 
+	device:"Blackbox-LEDO", 
+	models:"ECI-E61/ECI-E62/ECI-E65", 
+	location:"Rack 1 - TS Storage", 
+	status:"Checked - Functional Keep"
+},
+item6:{ image:"Images_Recycle/Resetter 58.jpg",
+ 	machine:"Resetter #058", 
+	maker:"Ntex", 
+	device:"N/A", 
+	models:"ECI-E45/ECI-E45B", 
+	location:"Rack 1", 
+	status:"Checked - Functional Keep"
+},
+item7:{ image:"Images_Recycle/Resetter 59.jpg", 
+	machine:"Resetter #059", 
+	maker:"Ntex", 
+	device:"N/A", 
+	models:"ECI-E45/ECI-E45B", 
+	location:"AL6/7", 
+	status:"Checked - Functional - In Use"
+},
+item8:{ image:"Images_Recycle/Resetter 72.jpg", 
+	machine:"Resetter #072", 
+	maker:"Ntex", 
+	device:"Ledo", 
+	models:"ECI-C325B/ECI-C326", 
+	location:"AL2", 
+	status:"Checked - Functional - In Use"
+},
+item9:{ image:"Images_Recycle/Resetter 73.jpg", machine:"Resetter #073", maker:"Ntex", device:"Ledo", models:"ECI-C325B/C326", location:"AL2", status:"Functional - In Use"},
+item10:{ image:"Images_Recycle/Resetter 74.jpg", machine:"Resetter #074", maker:"Ntex", device:"Ledo", models:"ECI-C325B/C326", location:"Rack 1", status:"Functional - Keep"},
+item11:{ image:"Images_Recycle/Resetter 75.jpg", machine:"Resetter #075", maker:"Ntex", device:"Ledo", models:"ECI-C325B/C326", location:"AL2", status:"Functional - In Use"},
+item12:{ image:"Images_Recycle/Resetter 76.jpg", machine:"Resetter #076", maker:"Ntex", device:"Ledo", models:"ECI-C320B/C321", location:"Rack 1", status:"Functional - Keep"},
+item13:{ image:"Images_Recycle/Resetter 77.jpg", machine:"Resetter #077", maker:"Ntex", device:"Ledo", models:"ECI-C320B/C321", location:"Rack 1", status:"Functional - Keep"},
+item14:{ image:"Images_Recycle/Resetter 84.jpg", machine:"Resetter #084", maker:"Ntex", device:"N/A", models:"ECI-C325B", location:"AL2", status:"Functional - In Use"},
+item15:{ image:"Images_Recycle/Resetter 85.jpg", machine:"Resetter #085", maker:"Ntex", device:"N/A", models:"ECI-C3256", location:"AL2", status:"Functional - In Use"},
+item16:{ image:"Images_Recycle/Resetter 86.jpg", machine:"Resetter #086", maker:"Ntex", device:"N/A", models:"ECI-C3256", location:"Rack 1", status:"For Repair"},
+item17:{ image:"Images_Recycle/Resetter 87.jpg", machine:"Resetter #087", maker:"Ntex", device:"N/A", models:"ECI-C3256", location:"AL2", status:"Functional - In Use"},
+item18:{ image:"Images_Recycle/Resetter 88.jpg", machine:"Resetter #088", maker:"Ntex", device:"N/A", models:"ECI-C3256", location:"AL2", status:"Functional - In Use"},
+item19:{ image:"Images_Recycle/Resetter 95.jpg", machine:"Resetter #095", maker:"Ntex", device:"N/A", models:"ECI-C321/C326", location:"AL2", status:"Functional - In Use"},
+item20:{ image:"Images_Recycle/Resetter 99.jpg", machine:"Resetter #099", maker:"Ntex", device:"N/A", models:"ECI-C321/C326", location:"AL2", status:"Functional - In Use"},
+item21:{ image:"Images_Recycle/Resetter 100.jpg", machine:"Resetter #100", maker:"Ntex", device:"N/A", models:"ECI-C321/C326", location:"Rack 1", status:"For Repair"},
+item22:{ image:"Images_Recycle/Resetter 105.jpg", machine:"Resetter #105", maker:"Chipjet", device:"Blackbox", models:"ECI-C350/351", location:"Rack 2", status:"Functional Keep"},
+item23:{ image:"Images_Recycle/Resetter 106.jpg", machine:"Resetter #106", maker:"Chipjet", device:"Blackbox", models:"ECI-C350/351", location:"AL2", status:"Functional - In Use"},
+item24:{ image:"Images_Recycle/Resetter 107.jpg", machine:"Resetter #107", maker:"Chipjet", device:"Blackbox", models:"ECI-C350/351", location:"Rack 2", status:"Functional Keep"},
+item25:{ image:"Images_Recycle/Resetter 108.jpg", machine:"Resetter #108", maker:"Chipjet", device:"Blackbox", models:"ECI-C350/351", location:"Rack 2", status:"Functional Keep"},
+item26:{ image:"Images_Recycle/Resetter 109.jpg", machine:"Resetter #109", maker:"Chipjet", device:"Blackbox", models:"ECI-C350/351", location:"Rack 2", status:"Functional Keep"},
+item27:{ image:"Images_Recycle/Checker 113.jpg", machine:"Checker #113", maker:"Chipjet", device:"Blackbox", models:"ECI-C350/351", location:"AL2", status:"Functional - In Use"},
+item28:{ image:"Images_Recycle/Checker 114.jpg", machine:"Checker #114", maker:"Chipjet", device:"Blackbox", models:"ECI-C350/351", location:"AL2", status:"Functional - In Use"},
+item29:{ image:"Images_Recycle/Checker 115.jpg", machine:"Checker #115", maker:"Chipjet", device:"Blackbox", models:"ECI-C350/351", location:"Rack 2", status:"Defective"},
+item30:{ image:"Images_Recycle/Checker 116.jpg", machine:"Checker #116", maker:"Chipjet", device:"Blackbox", models:"ECI-C350/351", location:"Rack 2", status:"Defective"}
+};
+/* STATUS COUNTS */
+function updateStatusCounts(){
+  let inUse = 0, keep = 0, repair = 0;
+
+  for(let k in data){
+    let s = data[k].status;
+    if(s.includes("In Use")) inUse++;
+    else if(s.includes("Keep")) keep++;
+    else if(s.includes("Repair")) repair++;
+  }
+
+  document.getElementById("countInUse").innerText = inUse;
+  document.getElementById("countKeep").innerText = keep;
+  document.getElementById("countRepair").innerText = repair;
+}
+/* INIT (IMPORTANT FIX) */
+updateStatusCounts();
+
+/* TOTAL COUNT */
+function updateTotalCount(v){
+
+  let total = 0;
+  let inUse = 0;
+  let keep = 0;
+  let repair = 0;
+
+  for(let k in data){
+
+    let item = data[k];
+
+    // SEARCH MODEL
+    if(item.models.toLowerCase().includes(v)){
+
+      total++;
+
+      // STATUS COUNTER
+      if(item.status.toLowerCase().includes("in use")){
+        inUse++;
+      }
+
+      else if(item.status.toLowerCase().includes("keep")){
+        keep++;
+      }
+
+      else if(
+        item.status.toLowerCase().includes("repair") ||
+        item.status.toLowerCase().includes("defective")
+      ){
+        repair++;
+      }
+    }
+  }
+
+  // DISPLAY COUNTS
+  totalCount.innerText = total;
+  document.getElementById("countInUse").innerText = inUse;
+  document.getElementById("countKeep").innerText = keep;
+  document.getElementById("countRepair").innerText = repair;
+}
+
+/* SHOW DETAILS */
+function showDetails(){
+  let s = dropdown.value;
+  if(!data[s]) return;
+
+  let i = data[s];
+  itemImage.src = i.image;
+
+  let c = "status-blue";
+  if(i.status.includes("In Use")) c="status-green";
+  else if(i.status.includes("Keep")) c="status-blue";
+  else if(i.status.includes("Repair")) c="status-yellow";
+  else if(i.status.includes("Defective")) c="status-red";
+
+  details.innerHTML = `
+  <p><b>${i.machine}</b></p>
+  <p>Maker: ${i.maker}</p>
+  <p>Device: ${i.device}</p>
+  <p>Models: ${i.models}</p>
+  <p>Location: ${i.location}</p>
+  <p>Status: <span class="${c}">${i.status}</span></p>`;
+}
+
+/* SEARCH */
+function searchResetter(){
+
+  let v = searchInput.value.toLowerCase();
+
+  // UPDATE COUNTS
+  updateTotalCount(v);
+
+  for(let k in data){
+
+    let i = data[k];
+
+    if(
+      i.machine.toLowerCase().includes(v) ||
+      i.models.toLowerCase().includes(v)
+    ){
+      dropdown.value = k;
+      showDetails();
+      return;
+    }
+  }
+
+  alert("Not found");
+}
+
+/* IMAGE MODAL */
+function openModal(src){
+  document.getElementById("zoomedImg").src = src;
+  document.getElementById("imgModal").style.display = "flex";
+}
+
+function closeModal(){
+  document.getElementById("imgModal").style.display = "none";
+}
+function login(){
+  let u = document.getElementById("username").value;
+  let p = document.getElementById("password").value;
+
+  if(u === "technical" && p === "1234"){
+    localStorage.setItem("login","ok");
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("mainApp").style.display="block";
+  } else {
+    alert("Wrong username or password");
+  }
+}
+
+/* auto login */
+window.onload = function(){
+  if(localStorage.getItem("login") === "ok"){
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("mainApp").style.display="block";
+  }
+};
+
+</script>
+</body>
+</html>
